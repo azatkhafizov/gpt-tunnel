@@ -1,0 +1,58 @@
+# Dependencies
+node_modules/
+
+# Build artifacts and packaged releases
+dist/
+out/
+release/
+*.AppImage
+*.deb
+*.rpm
+*.dmg
+*.exe
+*.msi
+*.blockmap
+*.snap
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
+.cache/
+coverage/
+tmp/
+temp/
+
+# Environment and secret material (never commit real proxy/VPN credentials)
+.env
+.env.*
+!.env.example
+secrets/
+secret/
+credentials*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision
+*.keystore
+*.jks
+settings.json
+auth-browser-profile/
+.gpt-tunnel-*
+
+# Downloaded Xray-core binaries and data (run `npm run download-xray`)
+vendor/xray/xray
+vendor/xray/xray.exe
+vendor/xray/geoip.dat
+vendor/xray/geosite.dat
+vendor/xray/LICENSE
+vendor/xray/*.zip
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.code-workspace

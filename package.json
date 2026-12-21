@@ -1,0 +1,104 @@
+{
+  "name": "gpt-tunnel",
+  "productName": "GPT Tunnel",
+  "version": "1.0.0",
+  "description": "ChatGPT для Electron с подключением через HTTP/SOCKS-прокси, VLESS, VMess, Trojan, Shadowsocks и Xray JSON. При закрытии сворачивается в системный трей.",
+  "main": "src/main/main.js",
+  "author": {
+    "name": "Azat Khafizov",
+    "email": "azatkhafizov@users.noreply.github.com"
+  },
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "electron .",
+    "start:no-sandbox": "electron . --no-sandbox",
+    "download-xray": "node scripts/download-xray.mjs",
+    "test": "node --test test/*.test.js",
+    "test:xray": "node scripts/test-xray-configs.mjs",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:linux": "electron-builder --linux AppImage deb",
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg",
+    "dist:deb": "electron-builder --linux deb"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.gpttunnel.app",
+    "productName": "GPT Tunnel",
+    "copyright": "Copyright © 2026 GPT Tunnel",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "README.md"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor/xray",
+        "to": "bin",
+        "filter": [
+          "xray",
+          "xray.exe",
+          "geoip.dat",
+          "geosite.dat",
+          "LICENSE"
+        ]
+      }
+    ],
+    "asar": true,
+    "afterPack": "scripts/after-pack.cjs",
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Network",
+      "icon": "build/icon.png",
+      "executableName": "gpt-tunnel",
+      "artifactName": "gpt-tunnel-${version}-${arch}.${ext}",
+      "synopsis": "ChatGPT через прокси, VLESS и Xray",
+      "syncDesktopName": true,
+      "maintainer": "Azat Khafizov <azatkhafizov@users.noreply.github.com>",
+      "vendor": "GPT Tunnel"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "gpt-tunnel-setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "GPT Tunnel"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png",
+      "artifactName": "gpt-tunnel-${version}-${arch}.${ext}"
+    }
+  },
+  "desktopName": "gpt-tunnel.desktop",
+  "homepage": "https://github.com/azatkhafizov/gpt-tunnel"
+}

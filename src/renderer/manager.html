@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GPT Tunnel — управление прокси</title>
+  <link rel="stylesheet" href="manager.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+    <span class="grid-glow"></span>
+  </div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 512 512" fill="none">
+            <g transform="translate(256 256)" stroke="currentColor" stroke-width="30" stroke-linejoin="round">
+              <rect x="-132" y="-66" width="264" height="132" rx="66"/>
+              <rect x="-132" y="-66" width="264" height="132" rx="66" transform="rotate(60)"/>
+              <rect x="-132" y="-66" width="264" height="132" rx="66" transform="rotate(120)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-name">GPT Tunnel</div>
+          <div class="brand-sub">ChatGPT через прокси</div>
+        </div>
+      </div>
+
+      <section class="status-card" id="status-card" data-phase="idle" aria-live="polite">
+        <div class="status-eyebrow">
+          <span class="pulse-dot" id="status-dot"></span>
+          <span id="status-eyebrow-text">СОСТОЯНИЕ</span>
+        </div>
+        <div class="status-title" id="status-title">Инициализация…</div>
+        <div class="status-subtitle" id="status-subtitle">Проверяем настройки подключения</div>
+        <div class="status-meta" id="status-meta" hidden></div>
+        <button class="btn btn-ghost btn-small status-reconnect" id="reconnect-btn" type="button" hidden>
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.76-4.24M16 4v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="reconnect-label">Переподключить</span>
+        </button>
+      </section>
+
+      <button class="btn btn-primary btn-open-chat" id="open-chat-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3c-4.97 0-9 3.58-9 8 0 2.22 1.02 4.23 2.67 5.66-.13 1.3-.66 2.47-1.45 3.34 1.74-.1 3.36-.72 4.56-1.66.99.3 2.06.46 3.22.46 4.97 0 9-3.58 9-8s-4.03-8-9-8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 11.2h.01M12 11.2h.01M15.5 11.2h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span>Открыть ChatGPT</span>
+        <span class="btn-arrow" aria-hidden="true">→</span>
+      </button>
+
+      <div class="sidebar-spacer"></div>
+
+      <section class="xray-card" id="xray-card" data-state="unknown">
+        <div class="xray-head">
+          <div class="xray-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4.8 13.2h6.1L10.4 22l8.8-11.8h-6.4L13 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="xray-copy">
+            <div class="xray-title">Xray-core</div>
+            <div class="xray-state" id="xray-state">Проверка…</div>
+          </div>
+        </div>
+        <div class="xray-path" id="xray-path" hidden></div>
+        <div class="install-progress" id="install-progress" hidden>
+          <progress class="progress-bar" id="progress-bar" max="100" value="0"></progress>
+          <div class="progress-text" id="progress-text">Скачивание…</div>
+        </div>
+        <div class="xray-actions" id="xray-actions">
+          <button class="btn btn-secondary btn-small" id="install-xray-btn" type="button">Установить</button>
+          <button class="btn btn-ghost btn-small" id="choose-xray-btn" type="button">Выбрать файл</button>
+        </div>
+        <button class="link-btn" id="reset-xray-btn" type="button" hidden>Сбросить выбранный путь</button>
+        <p class="xray-hint">Нужен для VLESS, VMess, Trojan, Shadowsocks и Xray JSON. Скачивается с официального GitHub.</p>
+      </section>
+
+      <div class="tray-hint">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v11H4V5Zm4 15h8m-4-4v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Закрытие окна сворачивает приложение в системный трей.</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="page-head">
+        <div>
+          <p class="eyebrow">ПОДКЛЮЧЕНИЯ</p>
+          <h1>Куда направить ChatGPT</h1>
+          <p class="page-sub">Выберите профиль или добавьте новый. Через выбранный маршрут идёт только трафик окна ChatGPT — остальная система остаётся нетронутой.</p>
+        </div>
+        <div class="head-pill" id="head-pill" data-phase="idle">
+          <span class="pill-dot"></span>
+          <span id="head-pill-text">Ожидание</span>
+        </div>
+      </header>
+
+      <div class="banner" id="banner" role="alert" hidden>
+        <div class="banner-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 8v5m0 3.2h.01M10.3 3.9 2.7 17.1A2 2 0 0 0 4.4 20h15.2a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="banner-copy">
+          <div class="banner-title" id="banner-title"></div>
+          <div class="banner-message" id="banner-message"></div>
+        </div>
+        <button class="icon-btn banner-close" id="banner-close-btn" type="button" aria-label="Скрыть сообщение">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Режим подключения</h2>
+        </div>
+        <div class="quick-grid">
+          <button class="quick-card" id="mode-direct" type="button" data-mode="direct" aria-pressed="false">
+            <span class="quick-icon icon-sky" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M3.8 12h16.4M12 3.5c2.3 2.3 3.4 5.2 3.4 8.5s-1.1 6.2-3.4 8.5c-2.3-2.3-3.4-5.2-3.4-8.5S9.7 5.8 12 3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="quick-copy">
+              <span class="quick-title">Без прокси</span>
+              <span class="quick-desc">Прямое подключение к ChatGPT</span>
+            </span>
+            <span class="quick-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="m3.5 8.2 3 3 6-6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <button class="quick-card" id="mode-system" type="button" data-mode="system" aria-pressed="false">
+            <span class="quick-icon icon-violet" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="7" r="2.2" fill="currentColor"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/><circle cx="8" cy="17" r="2.2" fill="currentColor"/></svg>
+            </span>
+            <span class="quick-copy">
+              <span class="quick-title">Системный прокси</span>
+              <span class="quick-desc">Настройки прокси операционной системы</span>
+            </span>
+            <span class="quick-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="m3.5 8.2 3 3 6-6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title-wrap">
+            <h2>Мои подключения</h2>
+            <span class="count-badge" id="profile-count">0</span>
+          </div>
+          <button class="btn btn-primary btn-add" id="add-profile-btn" type="button">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span>Добавить подключение</span>
+          </button>
+        </div>
+
+        <div class="profile-list" id="profile-list" role="radiogroup" aria-label="Профили подключения"></div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <img src="../../assets/icon.png" alt="">
+          </div>
+          <h3>Пока нет подключений</h3>
+          <p>Добавьте ссылку VLESS, VMess, Trojan, Shadowsocks, HTTP/SOCKS-прокси или готовый JSON-конфиг Xray — и выберите, через что работает ChatGPT.</p>
+          <button class="btn btn-primary" id="empty-add-btn" type="button">Добавить первое подключение</button>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Приложение</h2>
+        </div>
+        <div class="settings-card">
+          <label class="setting-row" for="autostart-toggle">
+            <span class="setting-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v9m-6.4-5.6a8.5 8.5 0 1 0 12.8 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <span class="setting-copy">
+              <span class="setting-title">Запускать при входе в систему</span>
+              <span class="setting-desc">Приложение стартует сразу в системном трее и восстанавливает выбранное подключение.</span>
+            </span>
+            <span class="switch">
+              <input type="checkbox" id="autostart-toggle">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </span>
+          </label>
+          <div class="setting-divider"></div>
+          <div class="setting-row setting-row-static">
+            <span class="setting-icon icon-green" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 6h14v10H5V6Zm4 13h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="setting-copy">
+              <span class="setting-title">Работа в трее</span>
+              <span class="setting-desc">Закрытие окна не завершает приложение. Выход — через меню значка в трее или «Приложение → Выход».</span>
+            </span>
+            <span class="soft-badge">Включено</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section logs-section">
+        <details class="logs-card" id="logs-details">
+          <summary>
+            <span class="logs-title">Журнал Xray</span>
+            <span class="logs-count" id="logs-count">0</span>
+            <span class="logs-chevron" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </summary>
+          <pre class="logs-output" id="logs-output">Событий пока нет.</pre>
+        </details>
+      </section>
+
+      <footer class="page-footer">
+        <span id="app-version">GPT Tunnel</span>
+        <span>Трафик ChatGPT изолирован от системного прокси</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="profile-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow" id="modal-eyebrow">НОВОЕ ПОДКЛЮЧЕНИЕ</p>
+          <h2 id="modal-title">Добавить подключение</h2>
+        </div>
+        <button class="icon-btn modal-close" id="modal-close-btn" type="button" aria-label="Закрыть окно">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <form id="profile-form" novalidate>
+        <div class="field">
+          <label for="profile-name">Название <span class="optional">необязательно</span></label>
+          <input id="profile-name" type="text" maxlength="80" autocomplete="off" placeholder="Например, «Домашний VLESS»">
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="Способ добавления">
+          <button type="button" class="segment active" id="tab-link" data-tab="link" role="tab" aria-selected="true" aria-controls="panel-link">Ссылка / JSON</button>
+          <button type="button" class="segment" id="tab-proxy" data-tab="proxy" role="tab" aria-selected="false" aria-controls="panel-proxy">HTTP / SOCKS прокси</button>
+        </div>
+
+        <div class="tab-panel" id="panel-link">
+          <div class="field">
+            <label for="profile-input">Ссылка или Xray JSON</label>
+            <textarea id="profile-input" rows="6" spellcheck="false" placeholder="vless://uuid@server:443?type=ws&amp;security=tls&amp;sni=example.com#Мой профиль&#10;&#10;Также подходят vmess://, trojan://, ss://, http://, socks5:// и JSON Xray."></textarea>
+          </div>
+          <div class="preview" id="link-preview" hidden></div>
+          <div class="format-hints" aria-label="Поддерживаемые форматы">
+            <span>VLESS</span><span>VMess</span><span>Trojan</span><span>Shadowsocks</span><span>HTTP / SOCKS</span><span>Xray JSON</span>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-proxy" hidden>
+          <div class="form-row two">
+            <div class="field">
+              <label for="proxy-scheme">Протокол</label>
+              <select id="proxy-scheme">
+                <option value="http">HTTP</option>
+                <option value="https">HTTPS</option>
+                <option value="socks5">SOCKS5</option>
+                <option value="socks4">SOCKS4</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="proxy-port">Порт</label>
+              <input id="proxy-port" type="number" min="1" max="65535" inputmode="numeric" placeholder="8080">
+            </div>
+          </div>
+          <div class="field">
+            <label for="proxy-host">Хост</label>
+            <input id="proxy-host" type="text" spellcheck="false" autocomplete="off" placeholder="proxy.example.com">
+          </div>
+          <div class="form-row two">
+            <div class="field">
+              <label for="proxy-user">Логин <span class="optional">необязательно</span></label>
+              <input id="proxy-user" type="text" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field">
+              <label for="proxy-pass">Пароль <span class="optional">необязательно</span></label>
+              <input id="proxy-pass" type="password" autocomplete="new-password">
+            </div>
+          </div>
+          <p class="field-hint">Будет создана ссылка вида <code>http://user:pass@host:port</code>. Логин и пароль сохраняются на диске в зашифрованном виде, если ОС поддерживает Electron safeStorage.</p>
+        </div>
+
+        <div class="modal-error" id="modal-error" role="alert" hidden></div>
+
+        <div class="modal-foot">
+          <button class="btn btn-ghost" id="modal-cancel-btn" type="button">Отмена</button>
+          <button class="btn btn-primary" id="save-profile-btn" type="submit"><span id="save-btn-label">Сохранить и подключить</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="manager.js"></script>
+</body>
+</html>

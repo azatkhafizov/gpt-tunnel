@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход через Google — GPT Tunnel</title>
+  <link rel="stylesheet" href="auth-wait.css">
+</head>
+<body>
+  <main class="auth-shell">
+    <div class="glow glow-a" aria-hidden="true"></div>
+    <div class="glow glow-b" aria-hidden="true"></div>
+
+    <section class="auth-card" aria-live="polite">
+      <div class="brand-row">
+        <img src="../../assets/icon.png" width="48" height="48" alt="">
+        <div>
+          <div class="brand-name">GPT Tunnel</div>
+          <div class="brand-sub">Безопасный вход через Google</div>
+        </div>
+      </div>
+
+      <div class="browser-illustration" aria-hidden="true">
+        <span class="ring ring-1"></span>
+        <span class="ring ring-2"></span>
+        <span class="spinner"></span>
+        <img class="g-mark" src="../../assets/icon.png" alt="">
+      </div>
+
+      <h1>Завершите вход в открывшемся браузере</h1>
+      <p class="lead">
+        Google не разрешает вход из встроенных браузеров, поэтому мы открыли обычный
+        браузер на вашем компьютере. Войдите в Google там — остальное произойдёт автоматически.
+      </p>
+
+      <ol class="steps">
+        <li>
+          <span class="step-number">1</span>
+          <span class="step-copy">
+            <strong>Выберите аккаунт Google</strong>
+            <span>В отдельном окне браузера, которое уже открылось поверх приложения.</span>
+          </span>
+        </li>
+        <li>
+          <span class="step-number">2</span>
+          <span class="step-copy">
+            <strong>Подтвердите вход</strong>
+            <span>Может потребоваться пароль, код из письма или подтверждение на телефоне.</span>
+          </span>
+        </li>
+        <li>
+          <span class="step-number">3</span>
+          <span class="step-copy">
+            <strong>Вернитесь сюда</strong>
+            <span>После входа окно браузера закроется, а ChatGPT откроется в этом окне уже авторизованным.</span>
+          </span>
+        </li>
+      </ol>
+
+      <div class="note">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 16.5 5v5.2c0 3.7-2.6 6.3-6.5 7.8-3.9-1.5-6.5-4.1-6.5-7.8V5L10 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m7.2 10 1.9 1.9 3.8-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Это окно не нужно закрывать. Если передумали — просто закройте окно браузера, и ChatGPT вернётся к странице входа.</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
